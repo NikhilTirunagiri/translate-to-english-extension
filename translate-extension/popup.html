@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 200px;
+      height: 80px;
+      background: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* CRT scanlines overlay */
+    body::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #btn {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #4a7c4a;
+      background: #0d0d0d;
+      border: 2px solid #2a4a2a;
+      padding: 8px 12px;
+      cursor: pointer;
+      outline: none;
+      transition: color 0.1s, border-color 0.1s, box-shadow 0.1s;
+      image-rendering: pixelated;
+      position: relative;
+      z-index: 1;
+    }
+
+    #btn:hover {
+      color: #00cc33;
+      border-color: #00cc33;
+    }
+
+    #btn.on {
+      color: #00ff41;
+      border-color: #00ff41;
+      box-shadow:
+        0 0 6px #00ff41,
+        0 0 12px rgba(0,255,65,0.4),
+        inset 0 0 4px rgba(0,255,65,0.1);
+    }
+
+    #btn:disabled {
+      color: #333;
+      border-color: #222;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <button id="btn" disabled>[ LOADING... ]</button>
+  <script src="popup.js"></script>
+</body>
+</html>
