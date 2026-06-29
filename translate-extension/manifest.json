@@ -7,7 +7,7 @@
     "default_popup": "popup.html",
     "default_title": "Translate to English"
   },
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab"],
   "host_permissions": ["<all_urls>"],
   "content_scripts": [
     {
