@@ -4,7 +4,7 @@
   const originals = new Map();
 
   const SKIP_TAGS = new Set([
-    'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE'
+    'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE', 'SVG'
   ]);
 
   function collectTextNodes(root) {
@@ -93,6 +93,7 @@
       if (translated) {
         restorePage();
         sendResponse({ state: 'off' });
+        return false;
       } else {
         translating = true;
         translatePage()
