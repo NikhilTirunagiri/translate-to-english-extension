@@ -89,7 +89,7 @@
       return false;
     }
     if (msg.action === 'toggle') {
-      if (translating) return false;
+      if (translating) { sendResponse({ state: 'off' }); return false; }
       if (translated) {
         restorePage();
         sendResponse({ state: 'off' });

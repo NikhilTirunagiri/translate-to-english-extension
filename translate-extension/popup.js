@@ -23,8 +23,9 @@ async function getActiveTab() {
 }
 
 async function init() {
-  const tab = await getActiveTab();
   try {
+    const tab = await getActiveTab();
+    if (!tab) { renderUnavailable(); return; }
     const response = await chrome.tabs.sendMessage(tab.id, { action: 'getState' });
     renderState(response.state);
   } catch {
@@ -35,8 +36,9 @@ async function init() {
 btn.addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = '[ WORKING...    ]';
-  const tab = await getActiveTab();
   try {
+    const tab = await getActiveTab();
+    if (!tab) { renderUnavailable(); return; }
     const response = await chrome.tabs.sendMessage(tab.id, { action: 'toggle' });
     renderState(response.state);
   } catch {
