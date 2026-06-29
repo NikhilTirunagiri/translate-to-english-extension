@@ -1,9 +1,8 @@
 (() => {
-  // State
   let translated = false;
-  const originals = new Map(); // Text node → original string
+  let translating = false;
+  const originals = new Map();
 
-  // Tags whose text content should never be translated
   const SKIP_TAGS = new Set([
     'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE'
   ]);
@@ -34,7 +33,7 @@
     const batches = [];
     let current = { nodes: [], text: '' };
     for (const node of nodes) {
-      const val = node.nodeValue;
+      const val = node.nodeValue.replace(/\n/g, ' ');
       if (current.text.length + val.length + 1 > maxChars && current.nodes.length > 0) {
         batches.push(current);
         current = { nodes: [], text: '' };
@@ -54,15 +53,13 @@
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Translate API error: ${res.status}`);
     const data = await res.json();
-    // Response: [[["translated","original",null,null,10],...],null,"auto"]
-    // Concatenate all translated segments
-    const translated = data[0].map(seg => seg[0]).join('');
-    return translated.split('\n');
+    const joinedText = data[0].map(seg => seg[0]).join('');
+    return joinedText.split('\n');
   }
 
   async function translatePage() {
+    if (!document.body) return;
     const nodes = collectTextNodes(document.body);
-    // Store originals before any modification
     for (const node of nodes) originals.set(node, node.nodeValue);
     const batches = batchNodes(nodes);
     for (const batch of batches) {
@@ -89,15 +86,20 @@
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg.action === 'getState') {
       sendResponse({ state: translated ? 'on' : 'off' });
-      return true;
+      return false;
     }
     if (msg.action === 'toggle') {
+      if (translating) return false;
       if (translated) {
         restorePage();
         sendResponse({ state: 'off' });
       } else {
-        translatePage().then(() => sendResponse({ state: 'on' }));
-        return true; // keep channel open for async response
+        translating = true;
+        translatePage()
+          .then(() => sendResponse({ state: 'on' }))
+          .catch(() => sendResponse({ state: 'off' }))
+          .finally(() => { translating = false; });
+        return true;
       }
     }
   });
